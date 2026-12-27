@@ -12,7 +12,7 @@ Try it on the example log:
 make run
 ```
 
-Or on your own log:
+Or on your own log, or a folder of them:
 
 ```sh
 make run LOG=/var/log/dnsmasq

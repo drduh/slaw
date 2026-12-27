@@ -5,11 +5,13 @@ import (
 	_ "embed"
 	"fmt"
 	"html/template"
-	"io"
 	"net/netip"
 	"os"
+	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
+	"time"
 )
 
 //go:embed page.html
@@ -24,7 +26,44 @@ var (
 	homeName  = regexp.MustCompile(`^[^.]+$|\.(lan|local|home|internal|arpa)$`)
 )
 
-func find(log io.Reader) (found []*weird, lookups int, err error) {
+func logsIn(path string) ([]string, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+
+	if !info.IsDir() {
+		return []string{path}, nil
+	}
+
+	entries, err := os.ReadDir(path)
+	if err != nil {
+		return nil, err
+	}
+
+	var logs []string
+	written := map[string]time.Time{}
+	for _, e := range entries {
+		name := filepath.Join(path, e.Name())
+		info, err := os.Stat(name)
+		if err != nil {
+			return nil, err
+		}
+
+		if strings.HasSuffix(name, ".gz") {
+			fmt.Fprintln(os.Stderr, "skipped, gzipped:", name)
+		} else if info.Mode().IsRegular() {
+			logs = append(logs, name)
+			written[name] = info.ModTime()
+		}
+	}
+
+	slices.SortStableFunc(logs, func(a, b string) int { return written[a].Compare(written[b]) })
+
+	return logs, nil
+}
+
+func find(logs []string) (found []*weird, lookups int, err error) {
 	askedBy := map[string]string{}
 	seen := map[[3]string]*weird{}
 	add := func(name, why string) {
@@ -39,36 +78,48 @@ func find(log io.Reader) (found []*weird, lookups int, err error) {
 		seen[key].Count++
 	}
 
-	lines := bufio.NewScanner(log)
-	for lines.Scan() {
-		if m := query.FindStringSubmatch(lines.Text()); m != nil {
-			lookups++
-			askedBy[m[1]] = m[2]
-			if longLabel.MatchString(m[1]) {
-				add(m[1], "may hide data in names")
+	for _, log := range logs {
+		f, err := os.Open(log)
+		if err != nil {
+			return nil, 0, err
+		}
+
+		lines := bufio.NewScanner(f)
+		for lines.Scan() {
+			if m := query.FindStringSubmatch(lines.Text()); m != nil {
+				lookups++
+				askedBy[m[1]] = m[2]
+				if longLabel.MatchString(m[1]) {
+					add(m[1], "may hide data in names")
+				}
+			} else if m := reply.FindStringSubmatch(lines.Text()); m != nil {
+				ip, err := netip.ParseAddr(m[2])
+				if err == nil && ip.IsPrivate() && !homeName.MatchString(m[1]) {
+					add(m[1], "leads into your network, to "+m[2])
+				}
 			}
-		} else if m := reply.FindStringSubmatch(lines.Text()); m != nil {
-			ip, err := netip.ParseAddr(m[2])
-			if err == nil && ip.IsPrivate() && !homeName.MatchString(m[1]) {
-				add(m[1], "leads into your network, to "+m[2])
-			}
+		}
+
+		f.Close()
+		if err := lines.Err(); err != nil {
+			return nil, 0, fmt.Errorf("%s: %w", log, err)
 		}
 	}
 
-	return found, lookups, lines.Err()
+	return found, lookups, nil
 }
 
 func main() {
 	if len(os.Args) != 2 {
-		fail("usage: slaw dnsmasq.log > report.html")
+		fail("usage: slaw <log or folder> > report.html")
 	}
 
-	f, err := os.Open(os.Args[1])
+	logs, err := logsIn(os.Args[1])
 	if err != nil {
 		fail(err)
 	}
 
-	found, lookups, err := find(f)
+	found, lookups, err := find(logs)
 	if err != nil {
 		fail(err)
 	}
