@@ -2,9 +2,11 @@ package main
 
 import (
 	"bufio"
+	"compress/gzip"
 	_ "embed"
 	"fmt"
 	"html/template"
+	"io"
 	"net/netip"
 	"os"
 	"path/filepath"
@@ -51,9 +53,7 @@ func logsIn(path string) ([]string, error) {
 			return nil, err
 		}
 
-		if strings.HasSuffix(name, ".gz") {
-			fmt.Fprintln(os.Stderr, "skipped, gzipped:", name)
-		} else if info.Mode().IsRegular() {
+		if info.Mode().IsRegular() {
 			logs = append(logs, name)
 			written[name] = info.ModTime()
 		}
@@ -87,7 +87,15 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 			return nil, 0, err
 		}
 
-		lines := bufio.NewScanner(f)
+		var text io.Reader = f
+		if strings.HasSuffix(log, ".gz") {
+			text, err = gzip.NewReader(f)
+			if err != nil {
+				return nil, 0, fmt.Errorf("%s: %w", log, err)
+			}
+		}
+
+		lines := bufio.NewScanner(text)
 		for lines.Scan() {
 			if m := query.FindStringSubmatch(lines.Text()); m != nil {
 				lookups++
