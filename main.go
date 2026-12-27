@@ -20,6 +20,7 @@ var pageHTML string
 var (
 	page = template.Must(template.New("").Parse(pageHTML))
 
+	stamp     = regexp.MustCompile(`^[^[]*?\d\d:\d\d:\d\d`)
 	query     = regexp.MustCompile(`query\[\w+\] (\S+) from (\S+)`)
 	reply     = regexp.MustCompile(`reply (\S+) is (\S+)`)
 	longLabel = regexp.MustCompile(`[^.]{40}`)
@@ -66,15 +67,17 @@ func logsIn(path string) ([]string, error) {
 func find(logs []string) (found []*weird, lookups int, err error) {
 	askedBy := map[string]string{}
 	seen := map[[3]string]*weird{}
-	add := func(name, why string) {
+	add := func(line, name, why string) {
 		labels := strings.Split(name, ".")
 		domain := strings.Join(labels[max(0, len(labels)-2):], ".")
 		key := [3]string{askedBy[name], domain, why}
+		when := stamp.FindString(line)
 		if seen[key] == nil {
-			seen[key] = &weird{Device: askedBy[name], Domain: domain, Why: why, Example: name}
+			seen[key] = &weird{Device: askedBy[name], Domain: domain, Why: why, First: when, Example: name}
 			found = append(found, seen[key])
 		}
 
+		seen[key].Last = when
 		seen[key].Count++
 	}
 
@@ -90,12 +93,12 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 				lookups++
 				askedBy[m[1]] = m[2]
 				if longLabel.MatchString(m[1]) {
-					add(m[1], "may hide data in names")
+					add(lines.Text(), m[1], "may hide data in names")
 				}
 			} else if m := reply.FindStringSubmatch(lines.Text()); m != nil {
 				ip, err := netip.ParseAddr(m[2])
 				if err == nil && ip.IsPrivate() && !homeName.MatchString(m[1]) {
-					add(m[1], "leads into your network, to "+m[2])
+					add(lines.Text(), m[1], "leads into your network, to "+m[2])
 				}
 			}
 		}
