@@ -1,0 +1,10 @@
+package main
+
+// weird is one row of the report: a device, a domain and what is odd about it.
+type weird struct {
+	Device  string
+	Domain  string
+	Why     string
+	Example string // one full name that was looked up
+	Count   int
+}
