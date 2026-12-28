@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>slaw</title>
+<style>
+body { font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; margin: 2em; background: #fdf6e3; color: #586e75; }
+h1, th { color: #073642; }
+h1 { font-size: 1.5em; }
+table { border-collapse: collapse; }
+td, th { text-align: left; vertical-align: top; padding: .4em 1em; }
+th { background: #eee8d5; }
+tr { border-bottom: 1px solid #eee8d5; }
+td:last-child { overflow-wrap: anywhere; }
+</style>
+
+<h1>{{if .Found}}Some lookups are weird{{else}}Nothing weird{{end}}</h1>
+
+{{if .Found}}
+<table>
+  <tr><th>device<th>domain<th>why<th>times<th>first<th>last<th>example
+  {{range .Found}}
+  <tr><td>{{.Device}}<td>{{.Domain}}<td>{{.Why}}<td>{{.Count}}<td>{{.First}}<td>{{.Last}}<td>{{.Example}}
+  {{end}}
+</table>
+{{end}}
+
+<p>{{.Lookups}} lookups read</p>
