@@ -6,3 +6,10 @@ Jan  4 20:16:11 dnsmasq[812]: reply nas.lan is 192.168.1.10
 Jan  4 20:18:25 dnsmasq[812]: query[A] 9f3c1ab87e02d45566c9e8a1b07f3d2c.4e5a6b978c0d1e2f3a4b5c6d7e8f9012.device.example from 192.168.1.30
 Jan  4 20:18:25 dnsmasq[812]: forwarded 9f3c1ab87e02d45566c9e8a1b07f3d2c.4e5a6b978c0d1e2f3a4b5c6d7e8f9012.device.example to 9.9.9.9
 Jan  4 20:18:25 dnsmasq[812]: reply 9f3c1ab87e02d45566c9e8a1b07f3d2c.4e5a6b978c0d1e2f3a4b5c6d7e8f9012.device.example is 203.0.113.30
+Jan  5 10:15:02 dnsmasq[812]: query[A] www.bigshop.example from 192.168.1.23
+Jan  5 10:15:02 dnsmasq[812]: forwarded www.bigshop.example to 9.9.9.9
+Jan  5 10:15:02 dnsmasq[812]: reply www.bigshop.example is <CNAME>
+Jan  5 10:15:02 dnsmasq[812]: reply bigshop-frontend-production-loadbalancer-1234567890.cloudhost.example is 203.0.113.42
+Jan  5 10:15:03 dnsmasq[812]: query[AAAA] bigshop-frontend-production-loadbalancer-1234567890.cloudhost.example from 192.168.1.23
+Jan  5 10:15:03 dnsmasq[812]: forwarded bigshop-frontend-production-loadbalancer-1234567890.cloudhost.example to 9.9.9.9
+Jan  5 10:15:03 dnsmasq[812]: reply bigshop-frontend-production-loadbalancer-1234567890.cloudhost.example is NODATA-IPv6

@@ -19,6 +19,7 @@ import (
 const (
 	high = iota
 	medium
+	low
 )
 
 //go:embed page.html
@@ -32,7 +33,8 @@ var (
 	answer   = regexp.MustCompile(`(reply|cached)(?:-stale)? (\S+) is (\S+)`)
 	lease    = regexp.MustCompile(`DHCPACK\(\S+\) (\S+) \S+ (\S+)`)
 	noVowels = regexp.MustCompile(`(?i)[bcdfghjklmnpqrstvwxz\d]{6}`)
-	homeName = regexp.MustCompile(`^[^.]+$|\.(lan|local|home|internal|arpa)$`)
+	longPart = regexp.MustCompile(`[^.]{40}`)
+	homeName = regexp.MustCompile(`^[^.]+$|\.(lan|local|home|internal|invalid|arpa)$`)
 
 	twoPartEnding = regexp.MustCompile(`(?i)\.(ac|co|com|edu|gob|gov|mil|ne|net|or|org)\.[a-z]{2}$`)
 )
@@ -94,6 +96,7 @@ func looksRandom(name string) bool {
 func find(logs []string) (found []*weird, lookups int, err error) {
 	askedBy := map[string]string{}
 	names := map[string][]string{}
+	aliases := map[string]bool{}
 	var asked, answered, aliasFrom string
 	seen := map[[3]string]*weird{}
 	add := func(level int, line, name, domain, why, text string) {
@@ -130,6 +133,8 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 				answered, aliasFrom = "", ""
 				if text := hiddenText(m[1]); text != "" {
 					add(high, lines.Text(), m[1], domainOf(m[1]), "text hidden in names", text)
+				} else if longPart.MatchString(m[1]) && !homeName.MatchString(m[1]) && !aliases[m[1]] {
+					add(low, lines.Text(), m[1], domainOf(m[1]), "long names", "")
 				}
 
 				if looksRandom(m[1]) {
@@ -140,6 +145,10 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 				source, name, value := m[1], m[2], m[3]
 				if name != answered && source != aliasFrom {
 					asked = name
+				}
+
+				if name != asked {
+					aliases[name] = true
 				}
 
 				answered, aliasFrom = name, ""
