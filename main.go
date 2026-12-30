@@ -22,12 +22,11 @@ var pageHTML string
 var (
 	page = template.Must(template.New("").Parse(pageHTML))
 
-	stamp     = regexp.MustCompile(`^[^[]*?\d\d:\d\d:\d\d`)
-	query     = regexp.MustCompile(`query\[\w+\] (\S+) from (\S+)`)
-	answer    = regexp.MustCompile(`(reply|cached)(?:-stale)? (\S+) is (\S+)`)
-	noVowels  = regexp.MustCompile(`(?i)[bcdfghjklmnpqrstvwxz\d]{6}`)
-	longLabel = regexp.MustCompile(`[^.]{40}`)
-	homeName  = regexp.MustCompile(`^[^.]+$|\.(lan|local|home|internal|arpa)$`)
+	stamp    = regexp.MustCompile(`^[^[]*?\d\d:\d\d:\d\d`)
+	query    = regexp.MustCompile(`query\[\S+\] (\S+) from (\S+)`)
+	answer   = regexp.MustCompile(`(reply|cached)(?:-stale)? (\S+) is (\S+)`)
+	noVowels = regexp.MustCompile(`(?i)[bcdfghjklmnpqrstvwxz\d]{6}`)
+	homeName = regexp.MustCompile(`^[^.]+$|\.(lan|local|home|internal|arpa)$`)
 
 	twoPartEnding = regexp.MustCompile(`(?i)\.(ac|co|com|edu|gob|gov|mil|ne|net|or|org)\.[a-z]{2}$`)
 )
@@ -90,11 +89,11 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 	askedBy := map[string]string{}
 	var asked, answered, aliasFrom string
 	seen := map[[3]string]*weird{}
-	add := func(line, name, domain, why string) {
+	add := func(line, name, domain, why, example string) {
 		key := [3]string{askedBy[name], domain, why}
 		when := stamp.FindString(line)
 		if seen[key] == nil {
-			seen[key] = &weird{Device: askedBy[name], Domain: domain, Why: why, First: when, Example: name}
+			seen[key] = &weird{Device: askedBy[name], Domain: domain, Why: why, First: when, Example: example}
 			found = append(found, seen[key])
 		}
 
@@ -122,13 +121,13 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 				lookups++
 				askedBy[m[1]] = m[2]
 				answered, aliasFrom = "", ""
-				if longLabel.MatchString(m[1]) {
-					add(lines.Text(), m[1], domainOf(m[1]), "may hide data in names")
+				if text := hiddenText(m[1]); text != "" {
+					add(lines.Text(), m[1], domainOf(m[1]), "text hidden in names", text)
 				}
 
 				if looksRandom(m[1]) {
 					_, ending, _ := strings.Cut(domainOf(m[1]), ".")
-					add(lines.Text(), m[1], "*."+ending, "random-looking names")
+					add(lines.Text(), m[1], "*."+ending, "random-looking names", m[1])
 				}
 			} else if m := answer.FindStringSubmatch(lines.Text()); m != nil {
 				source, name, value := m[1], m[2], m[3]
@@ -143,7 +142,7 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 
 				ip, err := netip.ParseAddr(value)
 				if err == nil && ip.IsPrivate() && !homeName.MatchString(asked) {
-					add(lines.Text(), asked, domainOf(asked), "leads into the network, to "+value)
+					add(lines.Text(), asked, domainOf(asked), "leads into the network, to "+value, asked)
 				}
 			}
 		}
