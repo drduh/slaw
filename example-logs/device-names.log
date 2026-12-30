@@ -1,0 +1,8 @@
+Jan  4 19:58:12 dnsmasq-dhcp[812]: DHCPACK(br-lan) 192.168.1.21 02:00:00:00:00:21 laptop
+Jan  4 19:59:40 dnsmasq-dhcp[812]: DHCPACK(br-lan) 192.168.1.23 02:00:00:00:00:23 tablet
+Jan  4 20:02:03 dnsmasq-dhcp[812]: DHCPACK(br-lan) 192.168.1.45 02:00:00:00:00:45 phone
+Jan  4 20:05:31 dnsmasq-dhcp[812]: DHCPACK(br-lan) 192.168.1.30 02:00:00:00:00:30
+Jan  4 22:10:05 dnsmasq[812]: query[A] tv.freemovies.example from 192.168.1.52
+Jan  4 22:10:05 dnsmasq[812]: forwarded tv.freemovies.example to 9.9.9.9
+Jan  4 22:10:05 dnsmasq[812]: reply tv.freemovies.example is 192.168.1.1
+Jan  4 22:40:17 dnsmasq-dhcp[812]: DHCPACK(br-lan) 192.168.1.52 02:00:00:00:00:52 living-room-tv

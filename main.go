@@ -25,6 +25,7 @@ var (
 	stamp    = regexp.MustCompile(`^[^[]*?\d\d:\d\d:\d\d`)
 	query    = regexp.MustCompile(`query\[\S+\] (\S+) from (\S+)`)
 	answer   = regexp.MustCompile(`(reply|cached)(?:-stale)? (\S+) is (\S+)`)
+	lease    = regexp.MustCompile(`DHCPACK\(\S+\) (\S+) \S+ (\S+)`)
 	noVowels = regexp.MustCompile(`(?i)[bcdfghjklmnpqrstvwxz\d]{6}`)
 	homeName = regexp.MustCompile(`^[^.]+$|\.(lan|local|home|internal|arpa)$`)
 
@@ -87,6 +88,7 @@ func looksRandom(name string) bool {
 
 func find(logs []string) (found []*weird, lookups int, err error) {
 	askedBy := map[string]string{}
+	names := map[string][]string{}
 	var asked, answered, aliasFrom string
 	seen := map[[3]string]*weird{}
 	add := func(line, name, domain, why, text string) {
@@ -144,6 +146,8 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 				if err == nil && ip.IsPrivate() && !homeName.MatchString(asked) {
 					add(lines.Text(), asked, domainOf(asked), "leads into the network, to "+value, "")
 				}
+			} else if m := lease.FindStringSubmatch(lines.Text()); m != nil && !slices.Contains(names[m[1]], m[2]) {
+				names[m[1]] = append(names[m[1]], m[2])
 			}
 		}
 
@@ -151,6 +155,10 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 		if err := lines.Err(); err != nil {
 			return nil, 0, fmt.Errorf("%s: %w", log, err)
 		}
+	}
+
+	for _, w := range found {
+		w.Names = strings.Join(names[w.Device], ", ")
 	}
 
 	return found, lookups, nil

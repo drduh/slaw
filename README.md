@@ -6,7 +6,7 @@
 
 Requires Go 1.27+
 
-Try it on the example log:
+Try it on the [example logs](https://github.com/drduh/slaw/tree/main/example-logs):
 
 ```sh
 make run
