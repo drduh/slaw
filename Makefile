@@ -1,4 +1,4 @@
-LOG ?= example.log
+LOG ?= example-logs
 OUT ?= report.html
 
 all: fmt test run
@@ -12,5 +12,10 @@ test:
 
 fmt:
 	@go fmt ./...
+
+clean:
+	@rm -f $(OUT)
+	@printf "removed %s\n" "$(OUT)"
+
 
 report: run

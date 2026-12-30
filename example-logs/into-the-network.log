@@ -1,0 +1,3 @@
+Jan  4 20:15:40 dnsmasq[812]: query[A] play.freepuzzles.example from 192.168.1.23
+Jan  4 20:15:40 dnsmasq[812]: forwarded play.freepuzzles.example to 9.9.9.9
+Jan  4 20:15:40 dnsmasq[812]: reply play.freepuzzles.example is 192.168.1.1

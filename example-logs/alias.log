@@ -1,0 +1,7 @@
+Jan  4 20:31:07 dnsmasq[812]: query[A] www.cheapshoes.example from 192.168.1.45
+Jan  4 20:31:07 dnsmasq[812]: forwarded www.cheapshoes.example to 9.9.9.9
+Jan  4 20:31:07 dnsmasq[812]: reply www.cheapshoes.example is <CNAME>
+Jan  4 20:31:07 dnsmasq[812]: reply edge.freehosting.example is 192.168.1.1
+Jan  4 20:33:52 dnsmasq[812]: query[A] www.cheapshoes.example from 192.168.1.45
+Jan  4 20:33:52 dnsmasq[812]: cached www.cheapshoes.example is <CNAME>
+Jan  4 20:33:52 dnsmasq[812]: cached edge.freehosting.example is 192.168.1.1
