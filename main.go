@@ -89,11 +89,11 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 	askedBy := map[string]string{}
 	var asked, answered, aliasFrom string
 	seen := map[[3]string]*weird{}
-	add := func(line, name, domain, why, example string) {
+	add := func(line, name, domain, why, text string) {
 		key := [3]string{askedBy[name], domain, why}
 		when := stamp.FindString(line)
 		if seen[key] == nil {
-			seen[key] = &weird{Device: askedBy[name], Domain: domain, Why: why, First: when, Example: example}
+			seen[key] = &weird{Device: askedBy[name], Domain: domain, Why: why, First: when, Example: name, Text: text}
 			found = append(found, seen[key])
 		}
 
@@ -127,7 +127,7 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 
 				if looksRandom(m[1]) {
 					_, ending, _ := strings.Cut(domainOf(m[1]), ".")
-					add(lines.Text(), m[1], "*."+ending, "random-looking names", m[1])
+					add(lines.Text(), m[1], "*."+ending, "random-looking names", "")
 				}
 			} else if m := answer.FindStringSubmatch(lines.Text()); m != nil {
 				source, name, value := m[1], m[2], m[3]
@@ -142,7 +142,7 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 
 				ip, err := netip.ParseAddr(value)
 				if err == nil && ip.IsPrivate() && !homeName.MatchString(asked) {
-					add(lines.Text(), asked, domainOf(asked), "leads into the network, to "+value, asked)
+					add(lines.Text(), asked, domainOf(asked), "leads into the network, to "+value, "")
 				}
 			}
 		}

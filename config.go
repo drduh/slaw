@@ -9,4 +9,5 @@ type weird struct {
 	First   string
 	Last    string
 	Example string // one full name that was looked up
+	Text    string // what is hidden in that name
 }

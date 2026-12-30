@@ -18,7 +18,7 @@ td:last-child { overflow-wrap: anywhere; }
 <table>
   <tr><th>device<th>domain<th>why<th>times<th>first<th>last<th>example
   {{range .Found}}
-  <tr><td>{{.Device}}<td>{{.Domain}}<td>{{.Why}}<td>{{.Count}}<td>{{.First}}<td>{{.Last}}<td>{{.Example}}
+  <tr><td>{{.Device}}<td>{{.Domain}}<td>{{.Why}}<td>{{.Count}}<td>{{.First}}<td>{{.Last}}<td>{{with .Text}}{{.}}<br>{{end}}{{.Example}}
   {{end}}
 </table>
 {{end}}
