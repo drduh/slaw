@@ -7,39 +7,52 @@ import (
 	"strings"
 )
 
-const shortestText = 8
+const (
+	shortestText  = 8
+	shortestLabel = 13 // 8 characters in base32
+)
 
 var (
-	number   = regexp.MustCompile(`^\d+$`)
-	readable = regexp.MustCompile(`^[ -~\s]*([a-z]{4}|[A-Z]{4})[ -~\s]*$`)
-	noPad    = base32.StdEncoding.WithPadding(base32.NoPadding)
+	base32NoPadding = base32.StdEncoding.WithPadding(base32.NoPadding)
+
+	onlyDigits = regexp.MustCompile(`^\d+$`)
+	onlyWords  = regexp.MustCompile(`^[a-z ]+$`)
+	readable   = regexp.MustCompile(`^[ -~\s]*([a-z]{4}|[A-Z]{4})[ -~\s]*$`)
 )
 
 func decode(encoded string) string {
 	text, err := hex.DecodeString(encoded)
 	if err != nil {
-		text, err = noPad.DecodeString(strings.ToUpper(encoded))
+		text, err = base32NoPadding.DecodeString(strings.ToUpper(encoded))
 	}
 
-	if err != nil || len(text) < shortestText || number.MatchString(encoded) || !readable.Match(text) {
+	if err != nil {
 		return ""
 	}
 
 	return string(text)
 }
 
+func isText(encoded, decoded string) bool {
+	if onlyDigits.MatchString(encoded) && !onlyWords.MatchString(decoded) {
+		return false
+	}
+
+	return len(decoded) >= shortestText && readable.MatchString(decoded)
+}
+
 func hiddenText(name string) string {
 	var longest string
 	labels := strings.Split(name, ".")
 	for i := range labels {
-		var joined string
+		var encoded string
 		for _, label := range labels[i:] {
-			joined += label
-			if text := decode(joined); len(text) > len(longest) {
+			encoded += label
+			if text := decode(encoded); isText(encoded, text) && len(text) > len(longest) {
 				longest = text
 			}
 
-			if len(label) < noPad.EncodedLen(shortestText) {
+			if len(label) < shortestLabel {
 				break
 			}
 		}
