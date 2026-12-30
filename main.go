@@ -24,7 +24,7 @@ var (
 
 	stamp     = regexp.MustCompile(`^[^[]*?\d\d:\d\d:\d\d`)
 	query     = regexp.MustCompile(`query\[\w+\] (\S+) from (\S+)`)
-	reply     = regexp.MustCompile(`reply (\S+) is (\S+)`)
+	answer    = regexp.MustCompile(`(reply|cached)(?:-stale)? (\S+) is (\S+)`)
 	noVowels  = regexp.MustCompile(`(?i)[bcdfghjklmnpqrstvwxz\d]{6}`)
 	longLabel = regexp.MustCompile(`[^.]{40}`)
 	homeName  = regexp.MustCompile(`^[^.]+$|\.(lan|local|home|internal|arpa)$`)
@@ -88,6 +88,7 @@ func looksRandom(name string) bool {
 
 func find(logs []string) (found []*weird, lookups int, err error) {
 	askedBy := map[string]string{}
+	var asked, answered, aliasFrom string
 	seen := map[[3]string]*weird{}
 	add := func(line, name, domain, why string) {
 		key := [3]string{askedBy[name], domain, why}
@@ -120,6 +121,7 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 			if m := query.FindStringSubmatch(lines.Text()); m != nil {
 				lookups++
 				askedBy[m[1]] = m[2]
+				answered, aliasFrom = "", ""
 				if longLabel.MatchString(m[1]) {
 					add(lines.Text(), m[1], domainOf(m[1]), "may hide data in names")
 				}
@@ -128,10 +130,20 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 					_, ending, _ := strings.Cut(domainOf(m[1]), ".")
 					add(lines.Text(), m[1], "*."+ending, "random-looking names")
 				}
-			} else if m := reply.FindStringSubmatch(lines.Text()); m != nil {
-				ip, err := netip.ParseAddr(m[2])
-				if err == nil && ip.IsPrivate() && !homeName.MatchString(m[1]) {
-					add(lines.Text(), m[1], domainOf(m[1]), "leads into the network, to "+m[2])
+			} else if m := answer.FindStringSubmatch(lines.Text()); m != nil {
+				source, name, value := m[1], m[2], m[3]
+				if name != answered && source != aliasFrom {
+					asked = name
+				}
+
+				answered, aliasFrom = name, ""
+				if value == "<CNAME>" {
+					aliasFrom = source
+				}
+
+				ip, err := netip.ParseAddr(value)
+				if err == nil && ip.IsPrivate() && !homeName.MatchString(asked) {
+					add(lines.Text(), asked, domainOf(asked), "leads into the network, to "+value)
 				}
 			}
 		}

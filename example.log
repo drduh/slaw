@@ -6,6 +6,13 @@ Jan  4 20:15:40 dnsmasq[812]: forwarded play.freepuzzles.example to 9.9.9.9
 Jan  4 20:15:40 dnsmasq[812]: reply play.freepuzzles.example is 192.168.1.1
 Jan  4 20:16:11 dnsmasq[812]: query[A] nas.lan from 192.168.1.21
 Jan  4 20:16:11 dnsmasq[812]: reply nas.lan is 192.168.1.10
+Jan  4 20:31:07 dnsmasq[812]: query[A] www.cheapshoes.example from 192.168.1.45
+Jan  4 20:31:07 dnsmasq[812]: forwarded www.cheapshoes.example to 9.9.9.9
+Jan  4 20:31:07 dnsmasq[812]: reply www.cheapshoes.example is <CNAME>
+Jan  4 20:31:07 dnsmasq[812]: reply edge.freehosting.example is 192.168.1.1
+Jan  4 20:33:52 dnsmasq[812]: query[A] www.cheapshoes.example from 192.168.1.45
+Jan  4 20:33:52 dnsmasq[812]: cached www.cheapshoes.example is <CNAME>
+Jan  4 20:33:52 dnsmasq[812]: cached edge.freehosting.example is 192.168.1.1
 Jan  5 02:06:30 dnsmasq[812]: query[TXT] 6e616d653d6c656173652e70646620706172743d31.papertrail.example from 192.168.1.21
 Jan  5 02:06:30 dnsmasq[812]: reply 6e616d653d6c656173652e70646620706172743d31.papertrail.example is NODATA
 Jan  5 02:06:33 dnsmasq[812]: query[TXT] 6e616d653d6c656173652e70646620706172743d32.papertrail.example from 192.168.1.21
