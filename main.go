@@ -16,6 +16,11 @@ import (
 	"time"
 )
 
+const (
+	high = iota
+	medium
+)
+
 //go:embed page.html
 var pageHTML string
 
@@ -91,11 +96,11 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 	names := map[string][]string{}
 	var asked, answered, aliasFrom string
 	seen := map[[3]string]*weird{}
-	add := func(line, name, domain, why, text string) {
+	add := func(level int, line, name, domain, why, text string) {
 		key := [3]string{askedBy[name], domain, why}
 		when := stamp.FindString(line)
 		if seen[key] == nil {
-			seen[key] = &weird{Device: askedBy[name], Domain: domain, Why: why, First: when, Example: name, Text: text}
+			seen[key] = &weird{Level: level, Device: askedBy[name], Domain: domain, Why: why, First: when, Example: name, Text: text}
 			found = append(found, seen[key])
 		}
 
@@ -124,12 +129,12 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 				askedBy[m[1]] = m[2]
 				answered, aliasFrom = "", ""
 				if text := hiddenText(m[1]); text != "" {
-					add(lines.Text(), m[1], domainOf(m[1]), "text hidden in names", text)
+					add(high, lines.Text(), m[1], domainOf(m[1]), "text hidden in names", text)
 				}
 
 				if looksRandom(m[1]) {
 					_, ending, _ := strings.Cut(domainOf(m[1]), ".")
-					add(lines.Text(), m[1], "*."+ending, "random-looking names", "")
+					add(medium, lines.Text(), m[1], "*."+ending, "random-looking names", "")
 				}
 			} else if m := answer.FindStringSubmatch(lines.Text()); m != nil {
 				source, name, value := m[1], m[2], m[3]
@@ -144,7 +149,7 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 
 				ip, err := netip.ParseAddr(value)
 				if err == nil && ip.IsPrivate() && !homeName.MatchString(asked) {
-					add(lines.Text(), asked, domainOf(asked), "leads into the network, to "+value, "")
+					add(high, lines.Text(), asked, domainOf(asked), "leads into the network, to "+value, "")
 				}
 			} else if m := lease.FindStringSubmatch(lines.Text()); m != nil && !slices.Contains(names[m[1]], m[2]) {
 				names[m[1]] = append(names[m[1]], m[2])
@@ -160,6 +165,8 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 	for _, w := range found {
 		w.Names = strings.Join(names[w.Device], ", ")
 	}
+
+	slices.SortStableFunc(found, func(a, b *weird) int { return a.Level - b.Level })
 
 	return found, lookups, nil
 }
