@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"compress/gzip"
 	_ "embed"
 	"fmt"
@@ -36,8 +37,7 @@ var (
 	noVowels = regexp.MustCompile(`(?i)[bcdfghjklmnpqrstvwxz\d]{6}`)
 	longPart = regexp.MustCompile(`[^.]{40}`)
 	homeName = regexp.MustCompile(`^[^.]+$|\.(lan|local|home|internal|invalid|arpa)$`)
-
-	twoPartEnding = regexp.MustCompile(`(?i)\.(ac|co|com|edu|gob|gov|mil|ne|net|or|org)\.[a-z]{2}$`)
+	twoPart  = regexp.MustCompile(`(?i)\.(ac|co|com|edu|gob|gov|mil|ne|net|or|org)\.[a-z]{2}$`)
 )
 
 func logsIn(path string) ([]string, error) {
@@ -78,7 +78,7 @@ func logsIn(path string) ([]string, error) {
 func domainOf(name string) string {
 	labels := strings.Split(name, ".")
 	keep := 2 // example.com
-	if twoPartEnding.MatchString(name) {
+	if twoPart.MatchString(name) {
 		keep = 3 // example.co.uk
 	}
 
@@ -101,11 +101,22 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 	chains := map[string]*chain{}
 	seen := map[[3]string]*weird{}
 	sent := map[[3]string]bool{}
+
+	var fileSaved time.Time
+
 	add := func(level int, line, name, domain, why, text string) {
 		key := [3]string{askedBy[name], domain, why}
 		when := stamp.FindString(line)
 		if seen[key] == nil {
-			seen[key] = &weird{Level: level, Device: askedBy[name], Domain: domain, Why: why, First: when, Example: name}
+			seen[key] = &weird{
+				Level:     level,
+				Device:    askedBy[name],
+				Domain:    domain,
+				Why:       why,
+				First:     when,
+				Example:   name,
+				firstDate: dateOf(when, fileSaved),
+			}
 			found = append(found, seen[key])
 		}
 
@@ -124,6 +135,12 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 			return nil, 0, err
 		}
 
+		info, err := f.Stat()
+		if err != nil {
+			return nil, 0, err
+		}
+
+		fileSaved = info.ModTime()
 		var text io.Reader = f
 		if strings.HasSuffix(log, ".gz") {
 			text, err = gzip.NewReader(f)
@@ -189,7 +206,9 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 		w.Texts, w.More = firstTexts(w.Texts)
 	}
 
-	slices.SortStableFunc(found, func(a, b *weird) int { return a.Level - b.Level })
+	slices.SortStableFunc(found, func(a, b *weird) int {
+		return cmp.Or(a.Level-b.Level, a.firstDate.Compare(b.firstDate))
+	})
 
 	return found, lookups, nil
 }
