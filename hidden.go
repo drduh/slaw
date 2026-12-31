@@ -10,6 +10,8 @@ import (
 const (
 	shortestText  = 8
 	shortestLabel = 13 // 8 characters in base32
+	shownTexts    = 5
+	shownLength   = 60
 )
 
 var (
@@ -59,4 +61,16 @@ func hiddenText(name string) string {
 	}
 
 	return longest
+}
+
+func firstTexts(texts []string) (first []string, more int) {
+	for _, text := range texts[:min(len(texts), shownTexts)] {
+		if len(text) > shownLength {
+			text = text[:shownLength-1] + "…"
+		}
+
+		first = append(first, text)
+	}
+
+	return first, len(texts) - len(first)
 }

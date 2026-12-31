@@ -99,12 +99,18 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 	aliases := map[string]bool{}
 	var asked, answered, aliasFrom string
 	seen := map[[3]string]*weird{}
+	sent := map[[3]string]bool{}
 	add := func(level int, line, name, domain, why, text string) {
 		key := [3]string{askedBy[name], domain, why}
 		when := stamp.FindString(line)
 		if seen[key] == nil {
-			seen[key] = &weird{Level: level, Device: askedBy[name], Domain: domain, Why: why, First: when, Example: name, Text: text}
+			seen[key] = &weird{Level: level, Device: askedBy[name], Domain: domain, Why: why, First: when, Example: name}
 			found = append(found, seen[key])
+		}
+
+		if one := [3]string{askedBy[name], domain, text}; text != "" && !sent[one] {
+			sent[one] = true
+			seen[key].Texts = append(seen[key].Texts, text)
 		}
 
 		seen[key].Last = when
@@ -173,6 +179,7 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 
 	for _, w := range found {
 		w.Names = strings.Join(names[w.Device], ", ")
+		w.Texts, w.More = firstTexts(w.Texts)
 	}
 
 	slices.SortStableFunc(found, func(a, b *weird) int { return a.Level - b.Level })

@@ -10,6 +10,7 @@ type weird struct {
 	Count   int
 	First   string
 	Last    string
+	Texts   []string // what is hidden in the names
+	More    int
 	Example string // one full name that was looked up
-	Text    string // what is hidden in that name
 }
