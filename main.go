@@ -199,7 +199,19 @@ func main() {
 		fail("no lookups found in " + os.Args[1])
 	}
 
-	if err := page.Execute(os.Stdout, map[string]any{"Found": found, "Lookups": lookups}); err != nil {
+	rows := map[int]int{}
+	for _, w := range found {
+		rows[w.Level]++
+	}
+
+	err = page.Execute(os.Stdout, map[string]any{
+		"Found":   found,
+		"High":    rows[high],
+		"Medium":  rows[medium],
+		"Low":     rows[low],
+		"Lookups": lookups,
+	})
+	if err != nil {
 		fail(err)
 	}
 }

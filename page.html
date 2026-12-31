@@ -12,7 +12,7 @@ tr { border-bottom: 1px solid #eee8d5; }
 td:last-child { overflow-wrap: anywhere; }
 </style>
 
-<h1>{{if .Found}}Some lookups are weird{{else}}Nothing weird{{end}}</h1>
+<h1>{{if .Found}}Some lookups are weird - {{.High}} high, {{.Medium}} medium, {{.Low}} low{{else}}Nothing weird{{end}}</h1>
 
 {{if .Found}}
 <table>
