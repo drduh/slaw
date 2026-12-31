@@ -17,5 +17,6 @@ clean:
 	@rm -f $(OUT)
 	@printf "removed %s\n" "$(OUT)"
 
-
+example: run
+r: run
 report: run

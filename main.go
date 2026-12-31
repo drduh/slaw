@@ -29,6 +29,7 @@ var (
 	page = template.Must(template.New("").Parse(pageHTML))
 
 	stamp    = regexp.MustCompile(`^[^[]*?\d\d:\d\d:\d\d`)
+	process  = regexp.MustCompile(`dnsmasq\[\d+\]`)
 	query    = regexp.MustCompile(`query\[\S+\] (\S+) from (\S+)`)
 	answer   = regexp.MustCompile(`(reply|cached)(?:-stale)? (\S+) is (\S+)`)
 	lease    = regexp.MustCompile(`DHCPACK\(\S+\) (\S+) \S+ (\S+)`)
@@ -97,7 +98,7 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 	askedBy := map[string]string{}
 	names := map[string][]string{}
 	aliases := map[string]bool{}
-	var asked, answered, aliasFrom string
+	chains := map[string]*chain{}
 	seen := map[[3]string]*weird{}
 	sent := map[[3]string]bool{}
 	add := func(level int, line, name, domain, why, text string) {
@@ -133,10 +134,16 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 
 		lines := bufio.NewScanner(text)
 		for lines.Scan() {
+			id := process.FindString(lines.Text())
+			if chains[id] == nil {
+				chains[id] = &chain{}
+			}
+
+			c := chains[id]
 			if m := query.FindStringSubmatch(lines.Text()); m != nil {
 				lookups++
 				askedBy[m[1]] = m[2]
-				answered, aliasFrom = "", ""
+				c.answered, c.aliasFrom = "", ""
 				if text := hiddenText(m[1]); text != "" {
 					add(high, lines.Text(), m[1], domainOf(m[1]), "text hidden in names", text)
 				} else if longPart.MatchString(m[1]) && !homeName.MatchString(m[1]) && !aliases[m[1]] {
@@ -149,22 +156,22 @@ func find(logs []string) (found []*weird, lookups int, err error) {
 				}
 			} else if m := answer.FindStringSubmatch(lines.Text()); m != nil {
 				source, name, value := m[1], m[2], m[3]
-				if name != answered && source != aliasFrom {
-					asked = name
+				if name != c.answered && source != c.aliasFrom {
+					c.asked = name
 				}
 
-				if name != asked {
+				if name != c.asked {
 					aliases[name] = true
 				}
 
-				answered, aliasFrom = name, ""
+				c.answered, c.aliasFrom = name, ""
 				if value == "<CNAME>" {
-					aliasFrom = source
+					c.aliasFrom = source
 				}
 
 				ip, err := netip.ParseAddr(value)
-				if err == nil && ip.IsPrivate() && !homeName.MatchString(asked) {
-					add(high, lines.Text(), asked, domainOf(asked), "leads into the network, to "+value, "")
+				if err == nil && ip.IsPrivate() && !homeName.MatchString(c.asked) {
+					add(high, lines.Text(), c.asked, domainOf(c.asked), "leads into the network, to "+value, "")
 				}
 			} else if m := lease.FindStringSubmatch(lines.Text()); m != nil && !slices.Contains(names[m[1]], m[2]) {
 				names[m[1]] = append(names[m[1]], m[2])

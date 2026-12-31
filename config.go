@@ -14,3 +14,10 @@ type weird struct {
 	More    int
 	Example string // one full name that was looked up
 }
+
+// chain is the answer a dnsmasq process is writing, which may go through aliases.
+type chain struct {
+	asked     string
+	answered  string
+	aliasFrom string
+}
