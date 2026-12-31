@@ -13,3 +13,5 @@ Jan  5 10:15:02 dnsmasq[812]: reply bigshop-frontend-production-loadbalancer-123
 Jan  5 10:15:03 dnsmasq[812]: query[AAAA] bigshop-frontend-production-loadbalancer-1234567890.cloudhost.example from 192.168.1.23
 Jan  5 10:15:03 dnsmasq[812]: forwarded bigshop-frontend-production-loadbalancer-1234567890.cloudhost.example to 9.9.9.9
 Jan  5 10:15:03 dnsmasq[812]: reply bigshop-frontend-production-loadbalancer-1234567890.cloudhost.example is NODATA-IPv6
+Jan  5 10:20:14 dnsmasq[812]: query[A] 7c2e90b4d1f86a35e0c97b12d4f8a6035be19c74.xkqzvwtrpbdn.invalid from 192.168.1.30
+Jan  5 10:20:14 dnsmasq[812]: config 7c2e90b4d1f86a35e0c97b12d4f8a6035be19c74.xkqzvwtrpbdn.invalid is NXDOMAIN
