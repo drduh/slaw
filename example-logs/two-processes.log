@@ -1,0 +1,7 @@
+Jan  5 11:20:06 dnsmasq[900]: query[A] www.dailyrecipes.example from 192.168.1.23
+Jan  5 11:20:06 dnsmasq[900]: forwarded www.dailyrecipes.example to 9.9.9.9
+Jan  5 11:20:06 dnsmasq[900]: reply www.dailyrecipes.example is <CNAME>
+Jan  5 11:20:06 dnsmasq[812]: query[A] www.weather.example from 192.168.1.21
+Jan  5 11:20:06 dnsmasq[900]: reply cdn.recipehost.example is 192.168.1.1
+Jan  5 11:20:06 dnsmasq[812]: forwarded www.weather.example to 9.9.9.9
+Jan  5 11:20:06 dnsmasq[812]: reply www.weather.example is 203.0.113.50

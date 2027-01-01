@@ -1,0 +1,6 @@
+Jan  5 08:41:10 dnsmasq[812]: query[A] zdvpfnqqgfdnkrc.example from 192.168.1.45
+Jan  5 08:41:10 dnsmasq[812]: reply zdvpfnqqgfdnkrc.example is NXDOMAIN
+Jan  5 08:41:13 dnsmasq[812]: query[A] xlbbtpfsqpkq.example from 192.168.1.45
+Jan  5 08:41:13 dnsmasq[812]: reply xlbbtpfsqpkq.example is NXDOMAIN
+Jan  5 08:41:14 dnsmasq[812]: query[A] shcqmvlzkdfv.example from 192.168.1.45
+Jan  5 08:41:14 dnsmasq[812]: reply shcqmvlzkdfv.example is NXDOMAIN

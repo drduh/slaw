@@ -12,13 +12,13 @@ tr { border-bottom: 1px solid #eee8d5; }
 td:last-child { overflow-wrap: anywhere; }
 </style>
 
-<h1>{{if .Found}}Some lookups are weird{{else}}Nothing weird{{end}}</h1>
+<h1>{{if .Found}}Some lookups are weird - {{.High}} high, {{.Medium}} medium, {{.Low}} low{{else}}Nothing weird{{end}}</h1>
 
 {{if .Found}}
 <table>
   <tr><th>device<th>domain<th>why<th>times<th>first<th>last<th>example
   {{range .Found}}
-  <tr><td>{{.Device}}<td>{{.Domain}}<td>{{.Why}}<td>{{.Count}}<td>{{.First}}<td>{{.Last}}<td>{{.Example}}
+  <tr><td>{{.Device}}{{with .Names}}<br>{{.}}{{end}}<td>{{.Domain}}<td>{{.Why}}<td>{{.Count}}<td>{{.First}}<td>{{.Last}}<td>{{range .Texts}}{{.}}<br>{{end}}{{with .More}}and {{.}} more<br>{{end}}{{.Example}}
   {{end}}
 </table>
 {{end}}

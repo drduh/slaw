@@ -1,16 +1,25 @@
-LOG ?= example.log
+LOG ?= example-logs
 OUT ?= report.html
+
+GO   = go
+PKG  = ./...
 
 all: fmt test run
 
 run:
-	@go run . $(LOG) > $(OUT)
+	@$(GO) run . $(LOG) > $(OUT)
 	@printf "now open %s\n" "$(OUT)"
 
 test:
-	@go test ./...
+	@$(GO) test $(PKG)
 
 fmt:
-	@go fmt ./...
+	@$(GO) fmt $(PKG)
 
+clean:
+	@rm -f $(OUT)
+	@printf "removed %s\n" "$(OUT)"
+
+example: run
+r: run
 report: run

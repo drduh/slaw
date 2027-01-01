@@ -1,0 +1,14 @@
+Jan  5 02:06:30 dnsmasq[812]: query[TXT] 6e616d653d6c656173652e70646620706172743d31.papertrail.example from 192.168.1.21
+Jan  5 02:06:30 dnsmasq[812]: reply 6e616d653d6c656173652e70646620706172743d31.papertrail.example is NODATA
+Jan  5 02:06:33 dnsmasq[812]: query[TXT] 6e616d653d6c656173652e70646620706172743d32.papertrail.example from 192.168.1.21
+Jan  5 02:06:33 dnsmasq[812]: reply 6e616d653d6c656173652e70646620706172743d32.papertrail.example is NODATA
+Jan  5 02:06:35 dnsmasq[812]: query[TXT] 6e616d653d6c656173652e70646620706172743d33.papertrail.example from 192.168.1.21
+Jan  5 02:06:35 dnsmasq[812]: reply 6e616d653d6c656173652e70646620706172743d33.papertrail.example is NODATA
+Jan  5 02:06:38 dnsmasq[812]: query[TXT] 6e616d653d6c656173652e70646620706172743d34.papertrail.example from 192.168.1.21
+Jan  5 02:06:38 dnsmasq[812]: reply 6e616d653d6c656173652e70646620706172743d34.papertrail.example is NODATA
+Jan  5 02:06:40 dnsmasq[812]: query[TXT] 6e616d653d6c656173652e70646620706172743d35.papertrail.example from 192.168.1.21
+Jan  5 02:06:40 dnsmasq[812]: reply 6e616d653d6c656173652e70646620706172743d35.papertrail.example is NODATA
+Jan  5 02:06:42 dnsmasq[812]: query[TXT] 6e616d653d6c656173652e70646620706172743d36.papertrail.example from 192.168.1.21
+Jan  5 02:06:42 dnsmasq[812]: reply 6e616d653d6c656173652e70646620706172743d36.papertrail.example is NODATA
+Jan  5 02:06:44 dnsmasq[812]: query[TXT] 6e616d653d6c656173652e70646620706172743d37.papertrail.example from 192.168.1.21
+Jan  5 02:06:44 dnsmasq[812]: reply 6e616d653d6c656173652e70646620706172743d37.papertrail.example is NODATA
